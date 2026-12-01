@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reciprocal Learning</title>
+    <link rel="stylesheet" href="{% static 'activity/base.css' %}">
+    <link rel="stylesheet" href="{% static 'activity/style.css' %}">
+    <link rel="stylesheet" href="{% static 'activity/style.css' %}">
+</head>
+<body>
+    <main class="main-content">
+        <h1>{{ group.name }} / Libreria</h1>
+
+        {% for item in items %}
+        <div class="container-card" style="margin-bottom:16px;">
+            <h2>{{ item.name }}</h2>
+            {{ item.description|linebreaks }}
+            <details>
+                <summary>Maggiori informazioni</summary>
+                <ol>
+                    {% for phase in item.phases %}
+                    <li>
+                        <strong>{{ phase.name }}</strong><br>
+                        Interazioni: {{ phase.interactions }}<br>
+                        Criteri: {{ phase.criteria }}
+                    </li>
+                    {% endfor %}
+                </ol>
+            </details>
+            <p><a class="back-button" href="{% url 'new_from_library' %}?group_id={{ group.id }}&item={{ item.name|urlencode:'' }}">Usa</a></p>
+        </div>
+        {% empty %}
+        <p>La libreria è vuota.</p>
+        {% endfor %}
+
+        <a class="back-button" href="{% url 'index' %}">Torna indietro</a>
+    </main>
+</body>
+</html>

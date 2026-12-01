@@ -58,6 +58,10 @@
 
              <hr />
 
+               {% if activity_id %}
+                <p><a href="{% url 'download_dataset' activity_id %}">Scarica i file Excel correnti</a></p>
+             {% endif %}
+
              <label for="id_phases">File fasi</label>
              <div style="display:flex;gap:12px;align-items:center;">
                {{ form.phases }}

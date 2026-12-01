@@ -1,9 +1,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.core.exceptions import PermissionDenied
 from django.http import HttpResponseForbidden, StreamingHttpResponse
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.utils.text import slugify
-from .forms import LoginForm, RegistrationForm, CreateClass, JoinClass, GetActivityForm, PostActivityForm
+from .forms import LoginForm, RegistrationForm, CreateClass, JoinClass, GetActivityForm, PostActivityForm, LibraryActivityForm
+from .library import FILES, describe_item, list_items, load_item
 from .models import Group, Activity, Dataset, UserActivity, UserProfile
 from .methods import openaimodel
 from .agent_from_csv import AgentFromCsv
@@ -216,10 +218,9 @@ def get_new_activity(request):
             activities = Activity.objects.filter(group_id=group_id)
             group = get_object_or_404(Group, id=group_id)
             group_name = group.name
-            return render(request, "activity/activity.html",
-                          {"role": request.user.userprofile.role, "activities": activities, "group_id": group_id, "group_name": group_name})
+            return render(request, "activity/activity.html",{"role": request.user.userprofile.role, "activities": activities, "group_id": group_id, "group_name": group_name, "warnings": form.warnings})
 
-        context = {"form": form, "role": request.user.userprofile.role, "group_id": request.POST["group_id"]}
+        context = {"form": form, "role": request.user.userprofile.role, "group_id": request.POST["group_id"], "activity_id": request.POST.get("activity_id", "")}
     else:
         group = get_object_or_404(Group, id=request.GET["group_id"])
         group_name = group.name
@@ -821,4 +822,51 @@ def get_student_chat(request, user_id, group_id):
     response["Content-Disposition"] = f'attachment; filename="{zip_filename}"'
     return response
 
+def get_teacher_group(request, group_id):
+    """Return the class only if the user is one of its teachers."""
+    if request.user.userprofile.role != "2":
+        raise PermissionDenied
+    return get_object_or_404(Group, id=group_id, userprofiles=request.user.userprofile)
 
+
+@login_required
+def get_library(request):
+    group = get_teacher_group(request, request.GET["group_id"])
+    items = [describe_item(item) for item in list_items()]
+    return render(request, "activity/library.html", {"group": group, "items": items})
+
+
+@login_required
+def new_from_library(request):
+    # group_id and item stay in the page URL, so they are in GET also when the form is submitted
+    group = get_teacher_group(request, request.GET["group_id"])
+    item = request.GET["item"]
+    form = LibraryActivityForm(request.POST or None, item_files=load_item(item))
+
+    if not form.is_valid():
+        return render(request, "activity/new_from_library.html", {"group": group, "item": item, "form": form})
+
+    activity = Activity.objects.create(
+        name=form.cleaned_data["name"],
+        description=form.cleaned_data["description"],
+        text="\n\n".join(text for text in form.texts if text),
+        group_id=group,
+    )
+    Dataset.objects.create(activity=activity, **form.dataset)
+    return render(request, "activity/activity.html", {
+        "role": "2", "activities": Activity.objects.filter(group_id=group),
+        "group_id": group.id, "group_name": group.name,
+    })
+
+
+@login_required
+def download_dataset(request, activity_id):
+    activity = get_object_or_404(Activity, id=activity_id)
+    get_teacher_group(request, activity.group_id.id)
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w") as archive:
+        for name in FILES:
+            archive.writestr(f"{name}.xlsx", getattr(activity.dataset, name))
+    response = HttpResponse(output.getvalue(), content_type="application/zip")
+    response["Content-Disposition"] = f'attachment; filename="activity_{activity_id}.zip"'
+    return response

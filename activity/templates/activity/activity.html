@@ -22,6 +22,7 @@
 
     <main class="main-content">
         <h1>{{ group_name }} / Scelta attività</h1>
+        {% for file, message in warnings %}<p>⚠️ {{ file }}: {{ message }}</p>{% endfor %}
 
         <section class="class-choice">
             <form action="{% url 'create_class' %}" method="GET" style="display: inline">
@@ -46,6 +47,12 @@
                   </div>
                </button>
             </form>
+                <a href="{% url 'library' %}?group_id={{ group_id }}" style="text-decoration:none;">
+               <div class="class-card existing-class">
+                  <img src="{% static 'activity/icon0.png' %}" alt="Library Icon" class="class-image">
+                  <div class="class-name">Nuova attività dalla libreria</div>
+               </div>
+            </a>
             {% endif %}
 
             {% for activity in activities %}

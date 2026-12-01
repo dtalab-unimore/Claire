@@ -1,0 +1,10 @@
+Lezione di lettura guidata basata sul reciprocal learning (insegnamento reciproco), pensata per la scuola primaria. Il bambino legge una storia divisa in tre parti e applica quattro strategie di comprensione: fare previsioni, chiarire parole e frasi difficili, porre domande (anche inferenziali) e riassumere. Il chatbot ascolta, rispecchia le risposte e ragiona ad alta voce, senza giudicare e senza dare subito la soluzione.
+
+Testi da inserire:
+Fase 1: il titolo, ad esempio "Il titolo della storia è: ...".
+Fase 2: la prima parte della storia. Lascia vuote le fasi 3 e 4: useranno lo stesso testo.
+Fase 5: la seconda parte. Lascia vuota la fase 6.
+Fase 7: la terza parte.
+Fase 8: la storia completa, perché il bambino deve riassumerla tutta. Non lasciarla vuota.
+
+Nella fase 4 il chatbot formula una domanda inferenziale a partire dalla prima parte della storia: scegli una parte in cui le motivazioni o i sentimenti di un personaggio non siano spiegati esplicitamente.

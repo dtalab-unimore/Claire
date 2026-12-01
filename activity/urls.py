@@ -18,4 +18,7 @@ urlpatterns = [
    path('delete_student', views.delete_student, name='delete_student'),
    path('delete_activity', views.delete_activity, name='delete_activity'),
    path('student_chat/<int:user_id>/<int:group_id>/', views.get_student_chat, name='student_chat'),
+   path("library", views.get_library, name="library"),
+   path("new_from_library", views.new_from_library, name="new_from_library"),
+   path("download_dataset/<int:activity_id>", views.download_dataset, name="download_dataset"),
 ] + static(settings.STATIC_URL_BASE, document_root=settings.STATIC_ROOT)

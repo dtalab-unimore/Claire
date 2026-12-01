@@ -1,7 +1,10 @@
 from django import forms
 from django.contrib.auth.models import User
 from .models import UserProfile, Group, Activity
+from .validation import validate_dataset
+from .library import fill_texts, read_tables
 
+import pandas as pd
 import uuid
 from pathlib import Path
 
@@ -197,4 +200,42 @@ class PostActivityForm(forms.Form):
            if Path(file.name).suffix.lower() not in allowed_exts:
                raise forms.ValidationError(f"All uploaded files must be Excel files (.xls, .xlsx).")
 
+       tables = {}
+       for field in required_files:
+           try:
+               tables[field] = pd.read_excel(cleaned_data[field])
+           except Exception:
+               raise forms.ValidationError(f"{field}: the file cannot be readed as Excel.")
+           cleaned_data[field].seek(0)  # the view reads the file again to save it
+
+       errors, self.warnings = validate_dataset(tables)
+       for field, message in errors:
+           self.add_error(field, message)
+
+       return cleaned_data
+
+class LibraryActivityForm(forms.Form):
+   name = forms.CharField(label="Titolo attività", max_length=256)
+   description = forms.CharField(label="Descrizione")
+
+   def __init__(self, *args, item_files, **kwargs):
+       super().__init__(*args, **kwargs)
+       self.item_files = item_files
+       for i, phase in read_tables(item_files)["phases"].iterrows():
+           self.fields[f"text_{i}"] = forms.CharField(
+               label=f"Fase {phase['Fase']} - {phase['Nome']}",
+               help_text=phase["Obiettivo"],
+               required=(i == 0),
+               max_length=32000,  # Excel cells hold at most 32767 characters
+               widget=forms.Textarea(attrs={"rows": 5}),
+           )
+
+   def clean(self):
+       cleaned_data = super().clean()
+       if not self.errors:
+           self.texts = [value for field, value in cleaned_data.items() if field.startswith("text_")]
+           self.dataset = fill_texts(self.item_files, self.texts)
+           errors, _ = validate_dataset(read_tables(self.dataset))
+           for file, message in errors:
+               self.add_error(None, f"{file}: {message}")
        return cleaned_data

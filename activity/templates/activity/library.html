@@ -1,20 +1,20 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reciprocal Learning</title>
     <link rel="stylesheet" href="{% static 'activity/base.css' %}">
     <link rel="stylesheet" href="{% static 'activity/style.css' %}">
-    <link rel="stylesheet" href="{% static 'activity/style.css' %}">
 </head>
 <body>
+    {% include "activity/_sidebar.html" %}
     <main class="main-content">
         <h1>{{ group.name }} / Libreria</h1>
 
         {% for item in items %}
-        <div class="container-card" style="margin-bottom:16px;">
+        <div class="container-card">
             <h2>{{ item.name }}</h2>
             {{ item.description|linebreaks }}
             <details>
@@ -35,7 +35,7 @@
         <p>La libreria è vuota.</p>
         {% endfor %}
 
-        <a class="back-button" href="{% url 'index' %}">Torna indietro</a>
+        <div class="actions"><a class="back-button secondary" href="{% url 'index' %}">Torna indietro</a></div>
     </main>
 </body>
 </html>

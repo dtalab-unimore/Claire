@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genera lezione</title>
+    <link rel="stylesheet" href="{% static 'activity/base.css' %}">
+    <link rel="stylesheet" href="{% static 'activity/style.css' %}">
+</head>
+<body>
+    {% include "activity/_sidebar.html" %}
+    <main class="main-content">
+        <h1>{{ group.name }} / Genera lezione</h1>
+        {% for error in errors %}<div class="notice error">{{ error }}</div>{% endfor %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="container-card">{{ form.as_p }}</div>
+
+            {% for name, rows in tables.items %}
+            <div class="container-card">
+                <h2>{{ name }}</h2>
+                {% for row in rows %}
+                <details {% if name == "phases" %}open{% endif %}>
+                    <summary>Riga {{ forloop.counter }}</summary>
+                    {% for column, value in row.items %}
+                    <label>{{ column }}<textarea name="{{ name }}|{{ column }}" rows="2">{{ value }}</textarea></label>
+                    {% endfor %}
+                </details>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            <div class="actions">
+                <button class="back-button" name="step" value="phases">1. Genera le fasi</button>
+                {% if tables.phases %}<button class="back-button" name="step" value="details">2. Genera i dettagli</button>{% endif %}
+                {% if tables.logic %}<button class="back-button" name="step" value="save">3. Salva</button>{% endif %}
+            </div>
+        </form>
+    </main>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,67 +8,62 @@
   <link rel="stylesheet" href="{% static 'activity/base.css' %}">
   <link rel="stylesheet" href="{% static 'activity/style.css' %}">
   <link rel="stylesheet" href="{% static 'activity/chat.css' %}">
-  <!-- Add Atkinson Hyperlegible font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-  <!-- Lottie Web Component (will load from CDN) -->
-  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
 </head>
 
 <body class="phase-{{ stage|default:0 }}">
 
-  <aside class="sidebar">
-    <img src="{% static 'activity/generic-avatar.png' %}" alt="Account Icon" class="account-icon">
-    <div class="account-text">Account</div>
-
-    <a href="{% url 'logout' %}">
-      <button class="back-button">Logout</button>
-    </a>
-  </aside>
+  {% include "activity/_sidebar.html" with in_chat=True %}
 
   <div class="page-content">
 
+    <!-- Story, on the left -->
     <div class="left">
-      <div class="textbox container-card" role="region" aria-label="Story">
-          <div class="phase-indicator" role="status" aria-live="polite">
-            <span class="dot" aria-hidden="true"></span>
-            <span class="label" id="texts-chip">Testo {{ current_num_text }} su {{ num_texts }}</span>
-          </div>
-        {% if non_modifiable_output %}
-          <div class="story-text">{{ non_modifiable_output }}</div>
-        {% else %}
-          <div class="story-text"></div>
-        {% endif %}
-      </div>
+      <section class="panel" aria-label="Testo">
+        <div class="panel-header story-header">
+          {% include "activity/_icon.html" with name="book" %}
+          <span>Leggi il testo</span>
+          <span id="texts-chip" role="status" aria-live="polite">Testo {{ current_num_text }} su {{ num_texts }}</span>
+        </div>
+        <div class="textbox">
+          <div class="story-text">{{ non_modifiable_output|default_if_none:"" }}</div>
+        </div>
+      </section>
 
       <div class="story-footer">
-          <div class="progress">
-            <div id="progress-bar" class="progress-bar" style="width:0%;"></div>
-          </div>
+        <div class="progress">
+          <div id="progress-bar" class="progress-bar" style="width:0%;"></div>
+        </div>
+        <div class="page-star">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd23f" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round" d="m12 1.500 3.200 6.600 7.300 1-5.300 5.100 1.300 7.200L12 18l-6.500 3.400 1.300-7.200L1.500 9.100l7.300-1Z"/></svg>
           <div class="page-num" id="page-num">{{ stage|default:1 }}</div>
+        </div>
       </div>
 
-      <div class="download-button-wrapper">
-        <!-- INSERTED: caps toggle moved here so it appears next to the download button -->
-        <label class="caps-toggle" title="Tutto maiuscolo (Caps Lock)" style="margin-right: 10px;">
+      <div class="chat-tools">
+        <label class="caps-toggle" title="Tutto maiuscolo (Caps Lock)">
           <input id="capsToggle" type="checkbox" aria-label="Attiva tutto maiuscolo">
           <span class="switch" role="switch" aria-checked="false" tabindex="0"></span>
           <span class="label">Tutto maiuscolo</span>
         </label>
-
-        <a href="{% url 'download_total_messages' %}">
-          <button class="send-button" type="button">Download Chat (JSON)</button>
+        <a href="{% url 'download_total_messages' %}" class="send-button secondary">
+          {% include "activity/_icon.html" with name="download" %}
+          Scarica la chat
         </a>
-      <button class="send-button" type="button" id="backButton" style="margin-left: 2px;">Torna indietro</button>
+        <button class="send-button secondary" type="button" id="backButton">
+          {% include "activity/_icon.html" with name="back" %}
+          Torna indietro
+        </button>
       </div>
     </div>
 
+    <!-- Conversation, on the right -->
     <main class="main-content chat-page">
-      <!--<h1 class="chat-title">Conversazione</h1>-->
-
-      <div class="textbox" id="textbox">
-        <!--<div class="chat-box" id="chat-box">-->
+      <section class="panel" aria-label="Conversazione">
+        <div class="panel-header chat-header">
+          <img src="{% static 'activity/avatar.png' %}" alt="" class="avatar">
+          <div>Claire <small>Parliamone insieme!</small></div>
+        </div>
+        <div class="textbox" id="textbox">
           {% for message in messages %}
             <div class="message-row {% if message.sender == 'user' %}row-user{% else %}row-bot{% endif %}">
               {% if message.sender != 'user' %}
@@ -89,45 +84,22 @@
               </div>
             </div>
           {% endif %}
-        <!--</div>-->
+        </div>
+      </section>
 
-      </div>
-      <div style="margin-top: 10px;">
-        <!--<form class="chat-input-form" action="{% url 'chat' %}" method="POST" onsubmit="return disableButton();">-->
-        <!--<form class="chat-input-form" method="POST">
-          {% csrf_token %}
-            <input type="hidden" name="activity_id" value="{{ activity_id }}">
-            <input type="hidden" name="group_id" value="{{ group_id }}">
-          <textarea name="message" class="chat-input" placeholder="Scrivi un messaggio..." {% if blocked %}disabled{% endif %} required></textarea>
-          <button type="submit" class="send-button" id="chat-send-button" {% if blocked %}disabled{% endif %} aria-label="Send message">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span class="btn-label">Invia</span>
-          </button>
-        </form>-->
       <form class="chat-input-form" method="POST">
-          {% csrf_token %}
-          <input type="hidden" name="activity_id" value="{{ activity_id }}">
-          <input type="hidden" name="group_id" value="{{ group_id }}">
-
-          <!-- NEW: textarea wrapper so we can place the counter neatly -->
-          <div class="chat-input-wrap">
-            <textarea name="message" class="chat-input" placeholder="Scrivi un messaggio..." {% if blocked %}disabled{% endif %} required></textarea>
-
-            <!-- NEW: live word counter -->
-            <div id="word-counter" class="word-counter" aria-live="polite">0 parole</div>
-          </div>
-
-          <button type="submit" class="send-button" id="chat-send-button" {% if blocked %}disabled{% endif %} aria-label="Send message">
-            <!-- arrow icon -->
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span class="btn-label">Invia</span>
-          </button>
-        </form>
-      </div>
+        {% csrf_token %}
+        <input type="hidden" name="activity_id" value="{{ activity_id }}">
+        <input type="hidden" name="group_id" value="{{ group_id }}">
+        <div class="chat-input-wrap">
+          <textarea name="message" class="chat-input" placeholder="Scrivi un messaggio..." aria-label="Scrivi un messaggio" {% if blocked %}disabled{% endif %} required></textarea>
+          <div id="word-counter" class="word-counter" aria-live="polite">0 parole</div>
+        </div>
+        <button type="submit" class="send-button" id="chat-send-button" {% if blocked %}disabled{% endif %} aria-label="Invia il messaggio">
+          {% include "activity/_icon.html" with name="send" %}
+          <span class="btn-label">Invia</span>
+        </button>
+      </form>
     </main>
 
   </div>
@@ -333,7 +305,7 @@
 
   function updateProgressUI(stage, numStages) {
     const pageNum = document.getElementById("page-num");
-    if (pageNum) pageNum.textContent = stage;
+    if (pageNum) pageNum.textContent = numStages ? Math.min(stage, numStages) : stage;
 
     const bar = document.getElementById("progress-bar");
     if (bar && numStages) {
@@ -474,11 +446,6 @@
 
             const chip = document.getElementById("texts-chip");
             if (chip && meta.num_texts != null) chip.textContent = `Testo ${meta.current_num_text} su ${meta.num_texts}`;
-
-            // Update UI with the extra info you wanted:
-            // stage indicator
-            const pageNum = document.getElementById("page-num");
-            if (pageNum) pageNum.textContent = meta.stage;
 
             // story pane
             const story = document.querySelector(".story-text");
@@ -698,6 +665,14 @@
         openDeleteModal(e);
       });
     }
+
+    // The sidebar links leave the chat too, so they ask for confirmation
+    document.querySelectorAll(".sidebar a[href='{% url 'index' %}']").forEach(function (link) {
+      link.addEventListener("click", openDeleteModal);
+    });
+
+    updateProgressUI({{ stage|default:1 }}, {{ num_stages|default:0 }});
+    scrollChatToBottom();
 
     const form = document.querySelector(".chat-input-form");
     if (!form) return;

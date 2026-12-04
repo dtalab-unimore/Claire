@@ -12,7 +12,8 @@
 <body>
     <div class="auth-container">
         <div class="auth-card">
-            <h2 id="form-title">Register</h2>
+            <img src="{% static 'activity/avatar.png' %}" alt="" class="avatar">
+            <h2 id="form-title">Crea il tuo account</h2>
 
             <form id="auth-form" action="{% url 'register' %}" method="POST">
                 {% csrf_token %}

@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genera lezione</title>
+    <link rel="stylesheet" href="{% static 'activity/base.css' %}">
+    <link rel="stylesheet" href="{% static 'activity/style.css' %}">
+    <link rel="stylesheet" href="{% static 'activity/chat.css' %}">
+</head>
+<body>
+    {% include "activity/_sidebar.html" %}
+    <main class="main-content">
+        <h1>{{ group.name }} / Genera lezione</h1>
+        {% for error in errors %}<div class="notice error">{{ error|linebreaksbr }}</div>{% endfor %}
+
+        <div class="container-card">
+            <strong>Fasi completate:</strong>
+            {% for name in phases %}{{ forloop.counter }}. {{ name }}{% if not forloop.last %} · {% endif %}{% empty %}nessuna{% endfor %}
+        </div>
+
+        <div class="container-card" id="textbox">
+            {% for role, text in messages %}
+            <div class="message-row {% if role == 'user' %}row-user{% else %}row-bot{% endif %}">
+                <div class="chat-message {% if role == 'user' %}user-message{% else %}bot-message{% endif %}">
+                    <div class="message-content">{{ text }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <form method="POST" class="chat-input-form" onsubmit="this.querySelector('button').disabled = true">
+            {% csrf_token %}
+            <label>Materiale<textarea name="material" rows="6">{{ material }}</textarea></label>
+            <div class="chat-input-wrap"><textarea name="message" class="chat-input" required>{{ draft }}</textarea></div>
+            <button class="send-button">Invia</button>
+        </form>
+
+        <form method="POST" class="container-card">
+            {% csrf_token %}
+            <h2>Termina e salva</h2>
+            <label>Titolo attività<input name="name" required maxlength="256"></label>
+            <label>Descrizione<input name="description" required></label>
+            <div class="actions">
+                <button class="back-button" name="stop" value="1">Termina e salva</button>
+                <button class="back-button secondary" name="restart" value="1" formnovalidate
+                        onclick="return confirm('Ricominciare da capo?')">Ricomincia</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

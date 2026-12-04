@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,13 +12,7 @@
 
 <body>
 
-    <aside class="sidebar">
-        <img src="{% static 'activity/generic-avatar0.png' %}" alt="Account Icon" class="account-icon">
-        <div class="account-text">Account</div>
-        <a href="{% url 'logout' %}">
-           <button class="back-button">Logout</button>
-        </a>
-    </aside>
+    {% include "activity/_sidebar.html" %}
 
     <main class="main-content">
         <h1>Scelta classe</h1>
@@ -26,7 +20,7 @@
         <section class="class-choice">
             <a href="{% url 'create_class' %}">
             <div class="class-card new-class">
-                <img src="{% static 'activity/icon0.png' %}" alt="New Class Icon" class="class-image">
+                {% include "activity/_icon.html" with name="plus" class="tile-icon" %}
                 <div class="class-name">Nuova classe</div>
             </div>
             </a>
@@ -36,7 +30,7 @@
                 <input type="hidden" name="group_id" value="{{ group.id }}">
                 <button type="submit" style="all: unset; width: 100%;">
                     <div class="class-card existing-class">
-                        <img src="{% static 'activity/image0.png' %}" alt="Class 1 Icon" class="class-image">
+                        {% include "activity/_icon.html" with name="school" class="tile-icon" %}
                         <div class="class-name">{{ group.name }}</div>
 
                         <!-- Bin icon for each existing class -->

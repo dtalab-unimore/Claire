@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{% static 'activity/style.css' %}">
 </head>
 <body>
+    {% include "activity/_sidebar.html" %}
     <main class="main-content">
         <h1>{{ group.name }} / {{ item }}</h1>
         <p>Scrivi il testo di ogni fase. Se lo lasci vuoto, verrà usato quello della fase precedente.</p>
@@ -25,8 +26,8 @@
                     {{ field.errors }}
                 </p>
                 {% endfor %}
-                <button type="submit" class="back-button">Salva</button>
-                <a class="back-button" href="{% url 'library' %}?group_id={{ group.id }}">Annulla</a>
+                <div class="actions"><button type="submit" class="back-button">Salva</button>
+                <a class="back-button secondary" href="{% url 'library' %}?group_id={{ group.id }}">Annulla</a></div>
             </div>
         </form>
     </main>

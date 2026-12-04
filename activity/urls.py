@@ -2,6 +2,7 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 from . import views
+from . import views_new
 
 urlpatterns = [
    path("", views.get_login, name="login"),
@@ -21,4 +22,5 @@ urlpatterns = [
    path("library", views.get_library, name="library"),
    path("new_from_library", views.new_from_library, name="new_from_library"),
    path("download_dataset/<int:activity_id>", views.download_dataset, name="download_dataset"),
+   path("generate_lesson", views_new.generate_lesson, name="generate_lesson")
 ] + static(settings.STATIC_URL_BASE, document_root=settings.STATIC_ROOT)

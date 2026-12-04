@@ -1,7 +1,7 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,47 +10,14 @@
     <link rel="stylesheet" href="{% static 'activity/style.css' %}">
 </head>
 
-<style>
-
-.list-item-right{
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.delete-bin {
-  position: static;     /* instead of absolute */
-  transform: none;      /* remove translateY */
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  background: transparent;
-  border-radius: 50%;
-  transition: background 0.15s ease;
-  user-select: none;
-  flex-shrink: 0;
-}
-</style>
-
 <body>
 
-    <aside class="sidebar">
-        <img src="{% static 'activity/generic-avatar0.png' %}" alt="Account Icon" class="account-icon">
-        <div class="account-text">Account</div>
-        <a href="{% url 'logout' %}">
-           <button class="back-button">Logout</button>
-        </a>
-
-    </aside>
+    {% include "activity/_sidebar.html" %}
 
     <main class="main-content">
         <h1>{{ group_name }} / Membri</h1>
 
-        <form action="{% url 'create_class' %}" method="POST">
+        <form action="{% url 'create_class' %}" method="POST" class="container-card">
            {% csrf_token %}
            {{ form.as_p }}
 
@@ -111,9 +78,7 @@
            {% endif %}
         </form>
 
-        <a href="{% url 'index' %}">
-            <button class="button-secondary">Annulla</button>
-        </a>
+        <p><a href="{% url 'index' %}" class="button-secondary">Annulla</a></p>
     </main>
 
     <!-- Confirmation modal (hidden by default) -->

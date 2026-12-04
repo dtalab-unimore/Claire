@@ -239,3 +239,10 @@ class LibraryActivityForm(forms.Form):
            for file, message in errors:
                self.add_error(None, f"{file}: {message}")
        return cleaned_data
+
+class GenerateLessonForm(forms.Form):
+   name = forms.CharField(label="Titolo attività", max_length=256)
+   goal = forms.CharField(label="Obiettivo della lezione (con età degli studenti)", widget=forms.Textarea(attrs={"rows": 2}))
+   framework = forms.CharField(label="Framework pedagogico: come funziona, i passi, cosa deve e non deve fare il tutor", widget=forms.Textarea(attrs={"rows": 8}))
+   material = forms.CharField(label="Materiale (il testo della lezione)", widget=forms.Textarea(attrs={"rows": 8}))
+   levels = forms.IntegerField(label="Numero di livelli di valutazione", min_value=1, max_value=5, initial=3)

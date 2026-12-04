@@ -4,11 +4,14 @@ from django.http import HttpResponseForbidden, StreamingHttpResponse
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.utils.text import slugify
-from .forms import LoginForm, RegistrationForm, CreateClass, JoinClass, GetActivityForm, PostActivityForm, LibraryActivityForm
+from openai import OpenAIError
+from .forms import LoginForm, RegistrationForm, CreateClass, JoinClass, GetActivityForm, PostActivityForm, LibraryActivityForm, GenerateLessonForm
 from .library import FILES, describe_item, list_items, load_item
 from .models import Group, Activity, Dataset, UserActivity, UserProfile
 from .methods import openaimodel
-from .agent_from_csv import AgentFromCsv
+from .agent_from_csv_new import AgentFromCsv
+from .generation import generate_details, generate_phases
+from .validation import validate_dataset
 
 from django.contrib.auth.decorators import login_required
 
@@ -870,3 +873,53 @@ def download_dataset(request, activity_id):
     response = HttpResponse(output.getvalue(), content_type="application/zip")
     response["Content-Disposition"] = f'attachment; filename="activity_{activity_id}.zip"'
     return response
+
+
+def read_posted_tables(post):
+    """Rebuild the tables that the teacher sees (and can edit) in the page."""
+    tables = {}
+    for key in post:
+        if "|" in key:
+            name, column = key.split("|")
+            values = [ILLEGAL_CHARACTERS_RE.sub("", v).replace("\r\n", "\n") for v in post.getlist(key)]
+            if column in ("Fase", "Numero interazioni massimo"):
+                values = pd.to_numeric(pd.Series(values), errors="coerce")
+            tables.setdefault(name, {})[column] = values
+    return {name: pd.DataFrame(columns) for name, columns in tables.items()}
+
+
+def to_excel(table):
+    output = io.BytesIO()
+    table.to_excel(output, index=False)
+    return output.getvalue()
+
+
+@login_required
+def generate_lesson(request):
+    group = get_teacher_group(request, request.GET["group_id"])
+    form = GenerateLessonForm(request.POST or None)
+    tables, errors, step = read_posted_tables(request.POST), [], request.POST.get("step")
+
+    if form.is_valid():
+        data = form.cleaned_data
+        try:
+            if step == "phases":
+                tables = {"phases": generate_phases(data["goal"], data["framework"], data["material"])}
+            elif step == "details":
+                tables = generate_details(data["goal"], data["framework"], tables["phases"], data["levels"])
+            elif step == "save":
+                errors = [f"{name}: {message}" for name, message in validate_dataset(tables)[0]]
+                if not errors:
+                    activity = Activity.objects.create(name=data["name"], description=data["goal"], text=data["material"], group_id=group)
+                    Dataset.objects.create(activity=activity, **{name: to_excel(table) for name, table in tables.items()})
+                    return render(request, "activity/activity.html", {
+                        "role": "2", "activities": Activity.objects.filter(group_id=group),
+                        "group_id": group.id, "group_name": group.name,
+                    })
+        except (OpenAIError, ValueError) as error:
+            errors = [error]
+
+    return render(request, "activity/generate_lesson.html", {
+        "group": group, "form": form, "errors": errors,
+        "tables": {name: table.to_dict("records") for name, table in tables.items()},
+    })

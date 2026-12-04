@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,18 +11,11 @@
 
 <body>
 
-    <aside class="sidebar">
-        <img src="{% static 'activity/generic-avatar0.png' %}" alt="Account Icon" class="account-icon">
-        <div class="account-text">Account</div>
-        <a href="{% url 'logout' %}">
-           <button class="back-button">Logout</button>
-        </a>
-
-    </aside>
+    {% include "activity/_sidebar.html" %}
 
     <main class="main-content">
         <h1>{{ group_name }} / Scelta attività</h1>
-        {% for file, message in warnings %}<p>⚠️ {{ file }}: {{ message }}</p>{% endfor %}
+        {% if warnings %}<div class="notice">{% for file, message in warnings %}<p>⚠️ {{ file }}: {{ message }}</p>{% endfor %}</div>{% endif %}
 
         <section class="class-choice">
             <form action="{% url 'create_class' %}" method="GET" style="display: inline">
@@ -30,7 +23,7 @@
             <input type="hidden" name="group_id" value="{{ group_id }}">
             <button type="submit" style="all: unset; width: 100%;">
             <div class="class-card new-class">
-                <img src="{% static 'activity/icon0.png' %}" alt="New Class Icon" class="class-image">
+                {% include "activity/_icon.html" with name="people" class="tile-icon" %}
                 <div class="class-name">{% if role == '2' %}Aggiungi e visualizza membri{% else %} Visualizza membri {% endif %}</div>
             </div>
             </button>
@@ -41,16 +34,22 @@
                {% csrf_token %}
                <input type="hidden" name="group_id" value="{{ group_id }}">
                <button type="submit" style="all: unset; width: 100%;">
-                  <div class="class-card existing-class">
-                     <img src="{% static 'activity/icon0.png' %}" alt="Class 1 Icon" class="class-image">
+                  <div class="class-card new-class">
+                     {% include "activity/_icon.html" with name="plus" class="tile-icon" %}
                      <div class="class-name">Nuova attività</div>
                   </div>
                </button>
             </form>
                 <a href="{% url 'library' %}?group_id={{ group_id }}" style="text-decoration:none;">
-               <div class="class-card existing-class">
-                  <img src="{% static 'activity/icon0.png' %}" alt="Library Icon" class="class-image">
+               <div class="class-card new-class">
+                  {% include "activity/_icon.html" with name="shelf" class="tile-icon" %}
                   <div class="class-name">Nuova attività dalla libreria</div>
+               </div>
+            </a>
+                <a href="{% url 'generate_lesson' %}?group_id={{ group_id }}" style="text-decoration:none;">
+               <div class="class-card new-class">
+                  {% include "activity/_icon.html" with name="plus" class="tile-icon" %}
+                  <div class="class-name">Genera attività con l'AI</div>
                </div>
             </a>
             {% endif %}
@@ -62,7 +61,7 @@
                 <input type="hidden" name="group_id" value="{{ group_id }}">
                 <button type="submit" style="all: unset; width: 100%;">
                     <div class="class-card existing-class">
-                        <img src="{% static 'activity/image0.png' %}" alt="Activity Icon" class="class-image">
+                        {% include "activity/_icon.html" with name="book" class="tile-icon" %}
                         <div class="class-name">{{ activity.name }}</div>
 
                         <!-- Bin icon for each existing class -->
@@ -97,7 +96,7 @@
             </div>
 
         </section>
-        <a href="{% url 'index' %}" class="back-button" role="button">Torna indietro</a>
+        <a href="{% url 'index' %}" class="back-button secondary" role="button">Torna indietro</a>
     </main>
 
 <script>

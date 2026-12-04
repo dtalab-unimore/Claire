@@ -1,194 +1,145 @@
-/* Unified base stylesheet for the site
-   - Provides a shared set of colors, spacing, and components
-   - Keeps a light, neutral palette and responsive layout
-   - Adds phase animations for the chat (applied via .phase-N class)
-*/
+/* Shared look of the site: colours, fonts, background, sidebar, buttons and forms. */
 
-:root{
-  --bg: #ffffff; /* page background */
-  --surface: #ffffff; /* cards */
-  --muted: #f5f5f7; /* subtle surfaces */
-  --text: #222222; /* main text */
-  --muted-text: #6b6b6b; /* secondary text */
-  --accent: #9d6eff; /* primary accent (used sparingly) */
-  --accent-2: #a87bff;
-  --shadow: 0 6px 20px rgba(20,20,20,0.06);
-  --radius: 12px;
-  --gap: 18px;
+@font-face { font-family: "Fredoka"; src: url("fonts/fredoka.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/atkinson-regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/atkinson-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --navy: #1f3f6e;        /* text and outlines, from the avatar's outline */
+  --navy-soft: #4d6688;
+  --sky: #d8f1fb;
+  --line: #bfdfee;        /* outlines of white cards */
+  --blue: #1a6fc4;
+  --blue-dark: #124f8e;
+  --green: #22803a;
+  --green-dark: #165a27;
+  --yellow: #ffd23f;
+  --yellow-dark: #e0a800;
+  --red: #c8323c;
+  --red-dark: #962029;
+  --radius: 20px;
+  --sidebar-w: 112px;
+  --cloud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 110' fill='%23fff'%3E%3Cellipse cx='70' cy='70' rx='60' ry='30'/%3E%3Ccircle cx='100' cy='50' r='42'/%3E%3Cellipse cx='145' cy='70' rx='60' ry='30'/%3E%3C/svg%3E");
+  --font-title: "Fredoka", "Trebuchet MS", sans-serif;
+  --font-text: "Atkinson Hyperlegible", Verdana, sans-serif;
 }
 
-/* Reset and base */
-*{box-sizing:border-box}
-html,body{height:100%;}
-body{
-  margin:0;
-  font-family: Inter, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial;
-  background: var(--bg);
-  color:var(--text);
-  -webkit-font-smoothing:antialiased;
-  -moz-osx-font-smoothing:grayscale;
-  /*overflow: hidden;*/ /* prevent whole-page scrolling */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--navy);
+  font-family: var(--font-text);
+  font-size: 18px;
+  line-height: 1.5;
+  background-color: var(--sky);
 }
 
-/* Page layout */
-:root{
-  --sidebar-w: max(88px, 7vw);
-}
-
-.page-content{display:flex;gap:20px;padding:20px;align-items:flex-start;height:100vh;overflow:hidden}
-/*.sidebar{
-  width:7%;min-width:88px;background:var(--muted);display:flex;flex-direction:column;align-items:center;padding-top:20px;border-radius:0;box-shadow:2px 0 10px rgba(0,0,0,0.03);height:100vh;flex-shrink:0;overflow:auto; position:sticky;
-}*/
-.sidebar{
-  width:var(--sidebar-w);
-  min-width:88px;
-  background:var(--muted);
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  padding-top:20px;
-  box-shadow:2px 0 10px rgba(0,0,0,0.03);
-
+/* Clouds and hills behind every page */
+body::before {
+  content: "";
   position: fixed;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
+  inset: 0;
+  z-index: -1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 220' preserveAspectRatio='none'%3E%3Cpath fill='%23a9dfa8' d='M0 110C200 20 380 30 600 100S1000 170 1200 60V220H0Z'/%3E%3Cpath fill='%237cc97e' d='M0 170C240 90 460 200 700 160S1060 110 1200 150V220H0Z'/%3E%3C/svg%3E") bottom / 100% 170px no-repeat,
+    var(--cloud) 90% 70% / 190px no-repeat,
+    var(--cloud) 48% 66% / 120px no-repeat;
 }
-.left{width:32%;min-width:220px;max-width:380px;display:flex;flex-direction:column;gap:12px;height:100vh;box-sizing:border-box}
 
-/* Ensure only textbox scrolls */
-.textbox{padding:16px;overflow-y:auto;flex-grow:1}
-.chat-container{display:flex;flex-direction:column;gap:12px;align-items:flex-end;height:100vh;box-sizing:border-box}
-.chat-box{flex:1;overflow-y:auto}
+h1, h2 { margin: 0 0 16px; font-family: var(--font-title); font-weight: 600; line-height: 1.2; word-spacing: .1em; }
+h1 { font-size: 34px; }
+h2 { font-size: 24px; }
+a { color: var(--blue-dark); }
+small { color: var(--navy-soft); font-size: 16px; }
+:focus-visible { outline: 4px solid var(--yellow-dark); outline-offset: 2px; }
 
-/* Main content */
-.main-content{flex:1;padding:20px;min-width:0;margin-left:var(--sidebar-w);}
-h1,h2{margin:0 0 12px 0;color:var(--text)}
-.container-card{background:var(--surface);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow); width:100%}
+/* Page area next to the sidebar */
+.main-content { margin-left: var(--sidebar-w); padding: 32px 40px 190px; max-width: 1240px; }
 
-/* Buttons */
-.button,button{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;padding:10px 14px;border:none;background:var(--accent);color:white;cursor:pointer}
-.button.secondary{background:linear-gradient(135deg,#cfc7ff,#e6dfff);color:#4f445f}
+/* Sidebar */
+.sidebar, .sidebar-logo, .sidebar-item, .sidebar-user { display: flex; flex-direction: column; align-items: center; }
+.sidebar { position: fixed; inset: 0 auto 0 0; z-index: 10; width: var(--sidebar-w); padding: 16px 10px; gap: 12px; overflow-y: auto; background: var(--blue-dark); color: #fff; }
+.sidebar a { color: inherit; text-decoration: none; }
+.sidebar-logo { gap: 4px; font: 700 20px/1 var(--font-title); letter-spacing: .5px; }
+.sidebar-item { width: 100%; padding: 10px 4px; gap: 4px; border-radius: var(--radius); font: 600 17px/1.2 var(--font-title); transition: background .15s; }
+.sidebar-item svg { width: 36px; height: 36px; }
+.sidebar-item:hover { background: var(--blue); }
+.sidebar-item.active { background: var(--yellow); color: var(--navy); }
+.sidebar-user { width: 100%; margin-top: auto; gap: 6px; font-size: 15px; }
+.sidebar-initial { width: 52px; height: 52px; display: grid; place-items: center; border: 3px solid #fff; border-radius: 50%; background: #ff8a65; color: var(--navy); font: 700 26px/1 var(--font-title); text-transform: uppercase; }
+.sidebar-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The avatar picture has a pale square around the circle: show only the circle */
+.avatar, .msg-avatar { display: block; clip-path: circle(41.8% at 50% 49.2%); }
+.sidebar .avatar { width: 92px; height: 92px; margin: -6px 0; }
+
+/* Buttons: flat colour with a solid bottom edge that is pressed on click */
+button, .back-button, .send-button, .button-secondary, .btn-student-chat {
+  --face: var(--green);
+  --edge: var(--green-dark);
+  min-height: 52px;
+  padding: 8px 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--face);
+  box-shadow: 0 5px 0 var(--edge);
+  color: #fff;
+  font: 600 19px/1.2 var(--font-title);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .08s, box-shadow .08s, filter .15s;
+}
+button:hover, .back-button:hover, .send-button:hover, .button-secondary:hover, .btn-student-chat:hover { filter: brightness(1.07); }
+button:active, .back-button:active, .send-button:active, .button-secondary:active, .btn-student-chat:active { transform: translateY(5px); box-shadow: none; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.secondary, .button-secondary, .annulla { --face: #fff; --edge: var(--line); border: 2px solid var(--line); color: var(--navy); }
+.btn-student-chat { --face: var(--blue); --edge: var(--blue-dark); }
+.actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 14px; }
+
+/* White boxes */
+.container-card, .list-item, .auth-container, .panel, .chat-input-form, .progress, .bot-message, input:not([type=radio]), textarea { border: 3px solid var(--line); background: #fff; }
+.container-card { padding: 24px; border-radius: var(--radius); }
+.container-card + .container-card { margin-top: 18px; }
+
+/* Messages to the user */
+.notice { margin-bottom: 18px; padding: 14px 20px; border: 3px solid var(--yellow); border-radius: var(--radius); background: #fff8dc; }
+.notice.error, .errorlist { border-color: var(--red); color: var(--red-dark); }
+.notice p, .notice ul { margin: 4px 0; }
+.errorlist { margin: 6px 0; padding: 0; list-style: none; font-weight: 700; }
+summary { width: fit-content; cursor: pointer; color: var(--blue-dark); font: 600 18px var(--font-title); }
 
 /* Forms */
-input,textarea,select{font-family:inherit;border:1px solid #e6e6e8;padding:12px;border-radius:10px;background:#fbfbfb;color:var(--text);outline:none}
-input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(158,110,255,0.08);border-color:var(--accent-2)}
+label { font: 600 18px/1.4 var(--font-title); }
+input:not([type=radio]), textarea {
+  width: 100%;
+  min-height: 50px;
+  margin: 4px 0 14px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  color: var(--navy);
+  font: 18px/1.4 var(--font-text);
+}
+input::file-selector-button { margin-right: 14px; padding: 6px 14px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font: 600 16px var(--font-title); cursor: pointer; }
+input:focus, textarea:focus { outline: none; border-color: var(--blue); }
+input[readonly] { background: #eef7fc; }
+input[type=radio] { width: 22px; height: 22px; margin: 0 8px 0 0; vertical-align: -4px; accent-color: var(--blue); }
 
-/* Login specific layout (kept for compatibility) */
-.auth-container{background:var(--surface);padding:32px;border-radius:14px;box-shadow:0 8px 28px rgba(10,10,10,0.06);width:100%;max-width:420px;margin:32px auto}
-.auth-card h2{text-align:center;color:var(--text);margin-bottom:18px}
-.auth-button{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:white;border-radius:10px;padding:12px 14px;border:none;cursor:pointer}
-
-/* Chat layout - responsive */
-.chat-page{display:flex;flex-direction:column;height:100%}
-.page-content{height:100vh}
-.left{width:32%;min-width:220px;max-width:380px;display:flex;flex-direction:column;gap:12px;height:100vh;box-sizing:border-box}
-.main-content.chat-page{flex:1;display:flex;flex-direction:column}
-.chat-container{display:flex;flex-direction:column;gap:12px;align-items:flex-end;height:100vh;box-sizing:border-box}
-.chat-box{flex:1;overflow-y:auto;background:var(--surface);padding:18px;border-radius:16px;box-shadow:var(--shadow);overflow:auto;max-height:68vh;width:100%;display:flex;flex-direction:column;gap:12px}
-.chat-input-form{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:14px;padding:14px;box-shadow:0 6px 20px rgba(0,0,0,0.04)}
-.chat-input{flex:1;min-height:48px;border-radius:12px;padding:12px;background:#fafafa}
-.send-button{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:white;padding:10px 16px;border-radius:20px;border:none;cursor:pointer}
-.send-button:disabled{opacity:0.6;cursor:not-allowed}
-
-/* Message bubbles */
-.chat-message{max-width:72%;padding:12px 14px;border-radius:16px;line-height:1.4;word-break:break-word;box-shadow:0 2px 8px rgba(0,10,10,0.04)}
-.bot-message{align-self:flex-start;background:#f3f3f5;color:var(--text);border-bottom-left-radius:6px}
-.user-message{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:white;border-bottom-right-radius:6px}
-
-.no-messages{color:#999;text-align:center}
-
-/* Side image */
-.side-image{width:100%;height:auto;border-radius:8px;object-fit:cover}
-.image-wrapper{display:flex;justify-content:center}
-
-/* Phase animations - subtle ring or pulse on chat-box */
-@keyframes phasePulse2{0%{box-shadow:0 6px 20px rgba(157,110,255,0.08)}50%{box-shadow:0 12px 30px rgba(157,110,255,0.14)}100%{box-shadow:0 6px 20px rgba(157,110,255,0.08)}}
-@keyframes phasePulse3{0%{box-shadow:0 6px 20px rgba(255,216,107,0.06)}50%{box-shadow:0 12px 30px rgba(255,216,107,0.12)}100%{box-shadow:0 6px 20px rgba(255,216,107,0.06)}}
-@keyframes phasePulse4{0%{box-shadow:0 6px 20px rgba(244,143,177,0.06)}50%{box-shadow:0 12px 30px rgba(244,143,177,0.12)}100%{box-shadow:0 6px 20px rgba(244,143,177,0.06)}}
-
-.phase-2 .chat-box{animation:phasePulse2 2.2s ease-in-out infinite}
-.phase-3 .chat-box{animation:phasePulse3 2.2s ease-in-out infinite}
-.phase-4 .chat-box{animation:phasePulse4 2.2s ease-in-out infinite}
-
-/* Phase badge (small animated indicator inside chat) */
-.phase-indicator{
-  display:inline-flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,0.04);font-weight:600;color:var(--muted-text);font-size:13px;margin-bottom:8px}
-.phase-indicator .dot{width:12px;height:12px;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
-.phase-indicator .label{opacity:0.95}
-
-/* Phase-specific dot colors */
-body.phase-2 .phase-indicator{background:linear-gradient(90deg, rgba(157,110,255,0.06), rgba(157,110,255,0.03));color: #6b3a7a}
-body.phase-2 .phase-indicator .dot{background:linear-gradient(135deg,#9d6eff,#a87bff);animation:phasePulse2 2.2s infinite}
-
-body.phase-3 .phase-indicator{background:linear-gradient(90deg, rgba(255,216,107,0.06), rgba(255,216,107,0.03));color:#8a6500}
-body.phase-3 .phase-indicator .dot{background:linear-gradient(135deg,#ffd54f,#ffca28);animation:phasePulse3 2.2s infinite}
-
-body.phase-4 .phase-indicator{background:linear-gradient(90deg, rgba(244,143,177,0.06), rgba(244,143,177,0.03));color:#7a2f4a}
-body.phase-4 .phase-indicator .dot{background:linear-gradient(135deg,#f48fb1,#f06292);animation:phasePulse4 2.2s infinite}
-
-/* Phase animations visibility and entrance */
-.phase-animation{display:flex;align-items:center;justify-content:center;padding:12px}
-.phase-animation .phase-anim{display:none;width:100%;max-width:340px;height:auto;transition:transform .36s ease,opacity .36s ease;opacity:0;transform:translateY(8px) scale(.98)}
-
-/* Show only the svg matching the current phase */
-body.phase-2 .phase-anim-2,
-body.phase-3 .phase-anim-3,
-body.phase-4 .phase-anim-4{display:block;opacity:1;transform:translateY(0) scale(1)}
-
-/* Entrance animation when animate-once is toggled */
-.animate-once .phase-anim{animation:phaseEntrance .6s both}
-@keyframes phaseEntrance{0%{opacity:0;transform:translateY(18px) scale(.94)}50%{opacity:1;transform:translateY(-6px) scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}}
-
-/* Bigger emphasis pulse for phase change */
-@keyframes phaseBigPulse{0%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:0.98}100%{transform:scale(1);opacity:1}}
-body.phase-2 .phase-anim-2.animate-large,
-body.phase-3 .phase-anim-3.animate-large,
-body.phase-4 .phase-anim-4.animate-large{animation:phaseBigPulse 1.6s ease-in-out infinite}
-
-/* Story card styling to resemble the attached image */
-.textbox.container-card{background:#ffffff;border-radius:16px;padding:28px 26px;box-shadow:0 10px 30px rgba(34,34,34,0.06);min-height:300px;display:flex;flex-direction:column;justify-content:space-between}
-.story-text{font-size:24px;line-height:1.35;color:#111827;padding-right:8px}
-
-.story-footer{display:flex;align-items:center;gap:12px;margin-top:18px}
-.progress{flex:1;height:14px;background:#e9f1fb;border-radius:999px;overflow:hidden}
-.progress-bar{height:100%;background:linear-gradient(90deg,#5fa8e6,#2f7fc4);border-radius:999px;transition:width .4s ease}
-.page-num{width:36px;text-align:right;font-weight:700;color:#2b4b63}
-
-/* Make sure phase indicator sits visually with a friendly size */
-.phase-indicator{font-size:14px;padding:10px 14px;border-radius:999px}
-.phase-indicator .dot{width:14px;height:14px}
-
-/* Ensure svg scales up for emphasis on larger screens */
-@media (min-width:1100px){
-  .phase-animation .phase-anim{max-width:420px}
+@media (max-width: 900px) {
+  .sidebar { inset: 0 0 auto 0; width: 100%; height: 76px; padding: 6px 12px; flex-direction: row; }
+  .sidebar .avatar { width: 58px; height: 58px; }
+  .sidebar-item, .sidebar-user { width: auto; flex-direction: row; padding: 6px 12px; }
+  .sidebar-item svg { width: 26px; height: 26px; }
+  .sidebar-user { margin: 0 0 0 auto; }
+  .sidebar-logo span, .sidebar-initial, .sidebar-name { display: none; }
+  .main-content { margin-left: 0; padding: 100px 18px 150px; }
 }
 
-/* Ensure chat input sticks to the bottom on small screens */
-@media (max-width:900px){
-  .chat-input-form{position:sticky;bottom:0;background:var(--surface);padding:12px;margin-top:8px}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
 }
-
-/* small screens: stack and adapt */
-@media (max-width: 900px){
-  .page-content{flex-direction:column;padding:12px}
-  .left{width:100%;max-width:none;min-width:0}
-  .sidebar{display:flex;flex-direction:row;width:100%;height:auto;padding:8px;gap:12px}
-  .main-content{padding:12px}
-  .chat-box{max-height:50vh}
-}
-
-/* Caps lock toggle: when body.caps-on is active, render most visible text uppercase.
-   Exclude form controls (input, textarea, select, button) and elements marked
-   with .no-caps to allow exceptions. */
-body.caps-on .story-text,
-body.caps-on .chat-box .chat-message,
-body.caps-on .chat-box .message-content {
-  text-transform: uppercase !important;
-}
-
-/* Utilities */
-.text-muted{color:var(--muted-text)}
-.center{display:flex;align-items:center;justify-content:center}
-
-/* end of base.css */

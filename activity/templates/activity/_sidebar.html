@@ -1,0 +1,19 @@
+{% load static %}
+<aside class="sidebar">
+  <a href="{% url 'index' %}" class="sidebar-logo">
+    <img src="{% static 'activity/avatar.png' %}" alt="" class="avatar">
+    <span>CLAIRE</span>
+  </a>
+  <a href="{% url 'index' %}" class="sidebar-item {% if not in_chat %}active{% endif %}">
+    {% include "activity/_icon.html" with name="home" %}
+    Classi
+  </a>
+  <div class="sidebar-user">
+    <div class="sidebar-initial" aria-hidden="true">{{ request.user.username|first }}</div>
+    <div class="sidebar-name">{{ request.user.username }}</div>
+    <a href="{% url 'logout' %}" class="sidebar-item">
+      {% include "activity/_icon.html" with name="exit" %}
+      Esci
+    </a>
+  </div>
+</aside>

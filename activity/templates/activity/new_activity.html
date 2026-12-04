@@ -1,7 +1,7 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,14 +12,7 @@
 
 <body>
 
-    <aside class="sidebar">
-        <img src="{% static 'activity/generic-avatar0.png' %}" alt="Account Icon" class="account-icon">
-        <div class="account-text">Account</div>
-        <a href="{% url 'logout' %}">
-           <button class="back-button">Logout</button>
-        </a>
-
-    </aside>
+    {% include "activity/_sidebar.html" %}
 
     <main class="main-content">
         <h1>{{ group_name }} / Nuova attività</h1>
@@ -28,7 +21,7 @@
            {% csrf_token %}
 
           {% if form.non_field_errors %}
-            <div class="container-card" style="background:#fff3f3;border:1px solid #ffcccc;padding:12px;border-radius:8px;margin-bottom:12px;">
+            <div class="notice error">
               <strong>Errore:</strong>
               <ul>
                 {% for err in form.non_field_errors %}
@@ -38,7 +31,7 @@
             </div>
           {% endif %}
 
-          <div style="color:#b00020; margin-bottom:6px;">
+          <div class="errorlist">
             {% for field in form %}
               {% for error in field.errors %}
                 <div>{{ field.label }}: {{ error }}</div>
@@ -63,31 +56,31 @@
              {% endif %}
 
              <label for="id_phases">File fasi</label>
-             <div style="display:flex;gap:12px;align-items:center;">
+             <div>
                {{ form.phases }}
              </div>
 
              <label for="id_criteria">File criteri</label>
-             <div style="display:flex;gap:12px;align-items:center;">
+             <div>
                {{ form.criteria }}
              </div>
 
              <label for="id_interaction">File interazioni</label>
-             <div style="display:flex;gap:12px;align-items:center;">
+             <div>
                {{ form.interaction }}
              </div>
 
              <label for="id_logic">File logica</label>
-             <div style="display:flex;gap:12px;align-items:center;">
+             <div>
                {{ form.logic }}
              </div>
 
              <input type="hidden" name="group_id" value="{{ group_id }}">
              <input type="hidden" name="activity_id" value="{{ activity_id }}">
 
-             <div style="margin-top:18px;display:flex;gap:12px;">
+             <div class="actions">
                <button type="submit" class="back-button">Salva</button>
-               <a href="{% url 'index' %}" class="back-button" role="button">Annulla</a>
+               <a href="{% url 'index' %}" class="back-button secondary" role="button">Annulla</a>
              </div>
 
            </div>
